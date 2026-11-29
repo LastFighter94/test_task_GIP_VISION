@@ -1,14 +1,18 @@
 <script setup lang="ts">
 import AppHeader from './AppHeader.vue'
 import AppSidebar from './AppSidebar.vue'
+import type { Project } from '../features/projects/useProjects'
+
+defineProps<{ projects: readonly Project[] }>()
+const emit = defineEmits<{ selectProject: []; openProject: [projectId: string] }>()
 </script>
 
 <template>
   <div class="cabinet">
-    <AppSidebar />
+    <AppSidebar @select-project="emit('selectProject')" />
 
     <div>
-      <AppHeader />
+      <AppHeader :projects="projects" @open-project="emit('openProject', $event)" />
 
       <main class="cabinet__content">
         <slot />

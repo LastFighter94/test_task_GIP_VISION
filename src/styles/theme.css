@@ -21,6 +21,7 @@
   --color-link: #0054d1;
   --color-border: #bacbe1;
   --color-focus: #0057d9;
+  --color-focus-on-sidebar: #afd3ff;
   --color-error: #a82926;
 
   --space-2: 0.5rem;
@@ -51,7 +52,8 @@ button {
   font: inherit;
 }
 
-:where(a, button):focus-visible {
+:where(a, button):focus-visible,
+:where(.focus-ring):focus {
   outline: 3px solid var(--color-focus);
   outline-offset: 3px;
 }

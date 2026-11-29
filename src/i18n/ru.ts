@@ -17,6 +17,7 @@ export const ru = {
   },
   projects: {
     create: 'Создать проект',
+    title: 'Мои проекты',
   },
   createProject: {
     title: 'Новый проект',
@@ -27,6 +28,9 @@ export const ru = {
   },
   projectDetails: {
     backToProjects: 'К списку проектов',
+    backToExamples: 'К примерам проектов',
+    publicExample: 'Публичный пример',
+    pdf: 'PDF',
     documents: 'Документация',
     emptyTitle: 'Пока нет документов',
     emptyDescription: 'Здесь появятся документы проекта.',

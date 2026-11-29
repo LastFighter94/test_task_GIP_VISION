@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { messages } from '../i18n'
+
+const emit = defineEmits<{ selectProject: [] }>()
 </script>
 
 <template>
   <aside class="app-sidebar">
     <div class="app-sidebar__brand">{{ messages.shell.brand }}</div>
     <nav class="app-sidebar__navigation" :aria-label="messages.shell.navigationLabel">
-      <button type="button" class="app-sidebar__item" disabled>
+      <button type="button" class="app-sidebar__item" @click="emit('selectProject')">
         {{ messages.shell.selectProject }}
       </button>
     </nav>
@@ -44,6 +46,15 @@ import { messages } from '../i18n'
   font-size: 1.0625rem;
   font-weight: 700;
   text-align: start;
+  cursor: pointer;
+}
+
+.app-sidebar__item:hover {
+  text-decoration: underline;
+}
+
+.app-sidebar__item:focus-visible {
+  outline-color: var(--color-focus-on-sidebar);
 }
 
 @media (max-width: 48rem) {

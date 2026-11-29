@@ -5,7 +5,7 @@ import UiActionRow from '../ui/UiActionRow.vue'
 import UiButton from '../ui/UiButton.vue'
 import { publicExamples } from '../features/projects/publicExamples'
 
-const emit = defineEmits<{ create: [] }>()
+const emit = defineEmits<{ create: []; open: [projectId: string] }>()
 const createButton = useTemplateRef('createButton')
 const mobileAppUrl: string = ''
 const mobileAppUnavailable = ref(false)
@@ -20,7 +20,7 @@ defineExpose({
     <section class="first-entry__intro" aria-labelledby="first-entry-title">
       <h1 id="first-entry-title" class="screen-title">{{ messages.firstEntry.title }}</h1>
       <p class="first-entry__description">{{ messages.firstEntry.description }}</p>
-      <UiButton ref="createButton" class="first-entry__create" @click="emit('create')">
+      <UiButton ref="createButton" class="first-entry__create focus-ring" @click="emit('create')">
         {{ messages.projects.create }}
       </UiButton>
     </section>
@@ -29,7 +29,7 @@ defineExpose({
       <h2 id="first-entry-examples" class="first-entry__subtitle">{{ messages.firstEntry.examples }}</h2>
       <ul class="first-entry__list">
         <li v-for="example in publicExamples" :key="example.id">
-          <UiActionRow :label="example.name" aria-disabled="true" />
+          <UiActionRow :id="example.id" class="focus-ring" :label="example.name" @click="emit('open', example.id)" />
         </li>
       </ul>
     </section>

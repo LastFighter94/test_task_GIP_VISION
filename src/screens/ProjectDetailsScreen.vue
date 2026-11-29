@@ -2,14 +2,15 @@
 import { onMounted, useTemplateRef } from 'vue'
 import { messages } from '../i18n'
 
-defineProps<{ name: string }>()
+defineProps<{ name: string; isExample?: boolean; documentName?: string }>()
+const emit = defineEmits<{ back: [] }>()
 const heading = useTemplateRef<HTMLHeadingElement>('heading')
 onMounted(() => heading.value?.focus())
 </script>
 
 <template>
   <div class="project-details">
-    <button type="button" class="project-details__back" aria-disabled="true">
+    <button type="button" class="project-details__back" @click="emit('back')">
       <svg
         viewBox="0 0 24 24"
         fill="none"
@@ -21,15 +22,27 @@ onMounted(() => heading.value?.focus())
       >
         <path d="M21 12H4m7-7-7 7 7 7" />
       </svg>
-      {{ messages.projectDetails.backToProjects }}
+      {{ isExample ? messages.projectDetails.backToExamples : messages.projectDetails.backToProjects }}
     </button>
-    <h1 ref="heading" class="screen-title project-details__title" tabindex="-1">{{ name }}</h1>
+    <div class="project-details__heading">
+      <h1 ref="heading" class="screen-title project-details__title" tabindex="-1">{{ name }}</h1>
+      <span v-if="isExample" class="project-details__badge">{{ messages.projectDetails.publicExample }}</span>
+    </div>
 
     <section class="project-details__documents" aria-labelledby="project-documents-title">
       <h2 id="project-documents-title" class="project-details__section-title">
         {{ messages.projectDetails.documents }}
       </h2>
-      <div class="project-details__empty">
+      <div v-if="documentName" class="project-details__document">
+        <span class="project-details__pdf" aria-hidden="true">
+          <svg viewBox="0 0 40 48" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M5 44V4a2 2 0 0 1 2-2h19l9 9v33a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2ZM26 2v9h9" />
+          </svg>
+          <span class="project-details__pdf-label">{{ messages.projectDetails.pdf }}</span>
+        </span>
+        <span>{{ documentName }}</span>
+      </div>
+      <div v-else class="project-details__empty">
         <div class="project-details__illustration" aria-hidden="true">
           <svg
             viewBox="0 0 120 100"
@@ -64,6 +77,11 @@ onMounted(() => heading.value?.focus())
   color: var(--color-link);
   font-size: 1.1875rem;
   font-weight: 600;
+  cursor: pointer;
+}
+
+.project-details__back:hover {
+  text-decoration: underline;
 }
 
 .project-details__back svg {
@@ -71,13 +89,29 @@ onMounted(() => heading.value?.focus())
   height: 1.25rem;
 }
 
+.project-details__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-6);
+  margin-top: var(--space-4);
+}
+
 .project-details__title {
-  margin-block-start: var(--space-4);
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 
 .project-details__title:focus {
   outline: none;
+}
+
+.project-details__badge {
+  padding: 0.3125rem var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--color-avatar);
+  color: var(--color-text-secondary);
+  font-weight: 700;
 }
 
 .project-details__documents {
@@ -90,6 +124,37 @@ onMounted(() => heading.value?.focus())
   font-weight: 750;
   line-height: 1.2;
   letter-spacing: -0.025em;
+}
+
+.project-details__document {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-4) var(--space-6);
+  min-height: 5.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  font-size: 1.25rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.project-details__pdf {
+  position: relative;
+  display: grid;
+  flex: 0 0 2.5rem;
+  color: var(--color-text-secondary);
+}
+
+.project-details__pdf-label {
+  position: absolute;
+  inset: auto 0 var(--space-2);
+  border-radius: 0.125rem;
+  background: var(--color-error);
+  color: var(--color-on-primary);
+  font-size: 0.75rem;
+  text-align: center;
 }
 
 .project-details__empty {

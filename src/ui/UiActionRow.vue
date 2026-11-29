@@ -3,6 +3,7 @@ defineProps<{
   label: string
   href?: string
   description?: string
+  size?: 'large'
 }>()
 </script>
 
@@ -12,6 +13,7 @@ defineProps<{
     :href="href"
     :type="href ? undefined : 'button'"
     class="ui-action-row"
+    :class="{ 'ui-action-row--large': size === 'large' }"
   >
     <span class="ui-action-row__text">
       <span class="ui-action-row__label">{{ label }}</span>
@@ -51,6 +53,10 @@ defineProps<{
 .ui-action-row:not([aria-disabled="true"]):hover {
   background-color: var(--color-intro);
   cursor: pointer;
+}
+
+.ui-action-row--large {
+  padding: 1.3125rem 1.5625rem;
 }
 
 .ui-action-row__text {
