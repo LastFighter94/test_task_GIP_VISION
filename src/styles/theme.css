@@ -1,0 +1,57 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+
+  --color-page: #fff;
+  --color-surface: #fff;
+  --color-header: #f5f7fa;
+  --color-intro: #e7f2fa;
+  --color-sidebar: #102033;
+  --color-on-sidebar: #fff;
+  --color-sidebar-divider: #304154;
+  --color-avatar: #dfe6ef;
+  --color-text: #0e2137;
+  --color-text-secondary: #385471;
+  --color-action-primary: #0057d9;
+  --color-action-primary-hover: #0049ba;
+  --color-action-primary-active: #003b98;
+  --color-on-primary: #fff;
+  --color-link: #0054d1;
+  --color-border: #bacbe1;
+  --color-focus: #0057d9;
+  --color-focus-on-sidebar: #afd3ff;
+
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-9: 2.25rem;
+  --space-10: 2.5rem;
+  --space-11: 2.75rem;
+  --radius-control: 0.5rem;
+  --radius-panel: 0.5rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-page);
+  color: var(--color-text);
+}
+
+button {
+  font: inherit;
+}
+
+:where(a, button):focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
