@@ -2,7 +2,7 @@
 import { onMounted, useTemplateRef } from 'vue'
 import { messages } from '../i18n'
 
-defineProps<{ name: string; isExample?: boolean; documentName?: string }>()
+defineProps<{ name: string; isExample?: boolean; backLabel: string; documentName?: string }>()
 const emit = defineEmits<{ back: [] }>()
 const heading = useTemplateRef<HTMLHeadingElement>('heading')
 onMounted(() => heading.value?.focus())
@@ -22,7 +22,7 @@ onMounted(() => heading.value?.focus())
       >
         <path d="M21 12H4m7-7-7 7 7 7" />
       </svg>
-      {{ isExample ? messages.projectDetails.backToExamples : messages.projectDetails.backToProjects }}
+      {{ backLabel }}
     </button>
     <div class="project-details__heading">
       <h1 ref="heading" class="screen-title project-details__title" tabindex="-1">{{ name }}</h1>

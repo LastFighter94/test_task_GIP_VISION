@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import AppHeader from './AppHeader.vue'
 import AppSidebar from './AppSidebar.vue'
-import type { Project } from '../features/projects/useProjects'
+import MobileAppNotice from './MobileAppNotice.vue'
 
-defineProps<{ projects: readonly Project[] }>()
-const emit = defineEmits<{ selectProject: []; openProject: [projectId: string] }>()
+const emit = defineEmits<{ selectProject: [] }>()
 </script>
 
 <template>
@@ -12,10 +11,11 @@ const emit = defineEmits<{ selectProject: []; openProject: [projectId: string] }
     <AppSidebar @select-project="emit('selectProject')" />
 
     <div>
-      <AppHeader :projects="projects" @open-project="emit('openProject', $event)" />
+      <AppHeader />
 
       <main class="cabinet__content">
         <slot />
+        <MobileAppNotice />
       </main>
     </div>
   </div>

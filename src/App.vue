@@ -1,42 +1,35 @@
 <script setup lang="ts">
 import { computed, nextTick, useTemplateRef, watch } from 'vue'
 import { useProjects } from './features/projects/useProjects'
+import { messages } from './i18n'
 import AppLayout from './layout/AppLayout.vue'
 import CreateProjectScreen from './screens/CreateProjectScreen.vue'
-import FirstEntryScreen from './screens/FirstEntryScreen.vue'
-import MyProjectsScreen from './screens/MyProjectsScreen.vue'
+import ProjectsScreen from './screens/ProjectsScreen.vue'
 import ProjectDetailsScreen from './screens/ProjectDetailsScreen.vue'
+import './styles/theme.css'
 
 const {
-  screen, projects, availableProjects, currentProject, currentExample,
-  openCreateProject, openProject, returnToList, createProject,
+  screen, projects, currentProject, currentExample,
+  openCreateProject, openProject, goBack, createProject,
 } = useProjects()
 const exampleDocumentName = computed<string | undefined>(() => currentExample.value?.document)
-const firstEntry = useTemplateRef('firstEntry')
-const myProjects = useTemplateRef('myProjects')
+const projectsScreen = useTemplateRef('projectsScreen')
 
 function submitCreation(name: string, showNameRequired: () => void) {
   if (createProject(name) === 'name-required') showNameRequired()
 }
 
 watch(screen, async (current, previous) => {
-  const picker = document.getElementById('project-picker')
-  if (current.kind !== 'list') {
-    picker?.hidePopover()
-    return
-  }
+  if (current.kind !== 'list') return
 
   await nextTick()
   if (previous.kind === 'create-project') {
-    const listScreen = myProjects.value ?? firstEntry.value
-    listScreen?.focusCreate()
+    projectsScreen.value?.focusCreate()
   } else if (previous.kind === 'project' && previous.origin) {
-    const { scrollY, picker: fromPicker } = previous.origin
-    const rowId = fromPicker ? `picker-${previous.projectId}` : previous.projectId
+    const { scrollY } = previous.origin
     requestAnimationFrame(() => {
       if (screen.value.kind !== 'list') return
-      if (fromPicker) picker?.showPopover()
-      document.getElementById(rowId)?.focus({ preventScroll: true })
+      document.getElementById(previous.projectId)?.focus({ preventScroll: true })
       window.scrollTo(0, scrollY)
     })
   }
@@ -44,33 +37,27 @@ watch(screen, async (current, previous) => {
 </script>
 
 <template>
-  <AppLayout
-    :projects="availableProjects"
-    @select-project="returnToList"
-    @open-project="openProject($event, true)"
-  >
-    <template v-if="screen.kind === 'list'">
-      <MyProjectsScreen
-        v-if="projects.length"
-        ref="myProjects"
-        :projects="projects"
-        @create="openCreateProject"
-        @open="openProject"
-      />
-      <FirstEntryScreen v-else ref="firstEntry" @create="openCreateProject" @open="openProject" />
-    </template>
+  <AppLayout @select-project="goBack">
+    <ProjectsScreen
+      v-if="screen.kind === 'list'"
+      ref="projectsScreen"
+      :projects="projects"
+      @create="openCreateProject"
+      @open="openProject"
+    />
     <CreateProjectScreen
       v-else-if="screen.kind === 'create-project'"
       @submit="submitCreation"
-      @cancel="returnToList"
+      @cancel="goBack"
     />
     <ProjectDetailsScreen
       v-else-if="currentProject"
       :key="currentProject.id"
       :name="currentProject.name"
       :is-example="Boolean(currentExample)"
+      :back-label="currentExample && !projects.length ? messages.projectDetails.backToExamples : messages.projectDetails.backToProjects"
       :document-name="exampleDocumentName"
-      @back="returnToList"
+      @back="goBack"
     />
   </AppLayout>
 </template>

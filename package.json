@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "typecheck": "vue-tsc --noEmit",
-    "build": "vite build"
+    "build": "vite build",
+    "export:playground": "node scripts/export-playground.mjs"
   },
   "engines": {
     "node": "^20.19.0 || >=22.12.0"

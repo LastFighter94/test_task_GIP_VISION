@@ -9,14 +9,15 @@ export interface Project {
 type ProjectScreen =
   | { kind: 'list' }
   | { kind: 'create-project' }
-  | { kind: 'project'; projectId: string; origin?: { scrollY: number; picker: boolean } }
+  | { kind: 'project'; projectId: string; origin?: { scrollY: number } }
 
 export function useProjects() {
   const screen = ref<ProjectScreen>({ kind: 'list' })
   const projects = ref<Project[]>([])
   const session = Math.random().toString(36).slice(2)
   let nextProjectId = 1
-  let returningToList = false
+  let goingBack = false
+  let useBrowserHistory = false
   const availableProjects = computed(() => [...projects.value, ...publicExamples])
   const currentExample = computed(() => {
     const activeScreen = screen.value
@@ -33,10 +34,12 @@ export function useProjects() {
   })
 
   function navigate(next: ProjectScreen, method: 'pushState' | 'replaceState') {
-    window.history[method]({
-      ...window.history.state,
-      gipVisionProjects: { session, screen: next },
-    }, '')
+    if (useBrowserHistory) {
+      window.history[method]({
+        ...window.history.state,
+        gipVisionProjects: { session, screen: next },
+      }, '')
+    }
     screen.value = next
   }
 
@@ -44,11 +47,14 @@ export function useProjects() {
     const entry = event.state?.gipVisionProjects as
       | { session: string; screen: ProjectScreen }
       | undefined
-    returningToList = false
+    goingBack = false
     screen.value = entry?.session === session ? entry.screen : { kind: 'list' }
   }
 
   onMounted(() => {
+    // Preview navigation must stay inside the Playground iframe.
+    useBrowserHistory = window.self === window.top
+    if (!useBrowserHistory) return
     navigate({ kind: 'list' }, 'replaceState')
     window.addEventListener('popstate', restoreScreen)
   })
@@ -59,27 +65,30 @@ export function useProjects() {
     if (screen.value.kind === 'list') navigate({ kind: 'create-project' }, 'pushState')
   }
 
-  function openProject(projectId: string, picker = false) {
-    const fromList = screen.value.kind === 'list'
-    if (returningToList || (!fromList && !picker)
+  function openProject(projectId: string) {
+    if (goingBack || screen.value.kind !== 'list'
       || !availableProjects.value.some(project => project.id === projectId)) {
       return
     }
     navigate({
       kind: 'project',
       projectId,
-      origin: { scrollY: window.scrollY, picker },
-    }, fromList ? 'pushState' : 'replaceState')
+      origin: { scrollY: window.scrollY },
+    }, 'pushState')
   }
 
-  function returnToList() {
-    if (screen.value.kind === 'list' || returningToList) return
-    returningToList = true
+  function goBack() {
+    if (screen.value.kind === 'list' || goingBack) return
+    if (!useBrowserHistory) {
+      screen.value = { kind: 'list' }
+      return
+    }
+    goingBack = true
     window.history.back()
   }
 
   function createProject(name: string): 'name-required' | undefined {
-    if (screen.value.kind !== 'create-project' || returningToList) return
+    if (screen.value.kind !== 'create-project' || goingBack) return
 
     const projectName = name.trim()
     if (!projectName) return 'name-required'
@@ -94,12 +103,11 @@ export function useProjects() {
   return {
     screen: readonly(screen),
     projects: readonly(projects),
-    availableProjects,
     currentProject,
     currentExample,
     openCreateProject,
     openProject,
-    returnToList,
+    goBack,
     createProject,
   }
 }
