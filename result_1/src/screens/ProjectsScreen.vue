@@ -4,9 +4,9 @@ import { messages } from '../i18n'
 import UiActionRow from '../ui/UiActionRow.vue'
 import UiButton from '../ui/UiButton.vue'
 import { publicExamples } from '../features/projects/publicExamples'
-import type { Project } from '../features/projects/useProjects'
+import type { OwnProject } from '../features/projects/types'
 
-const props = defineProps<{ projects: readonly Project[] }>()
+const props = defineProps<{ projects: readonly OwnProject[] }>()
 const heading = useTemplateRef<HTMLHeadingElement>('heading')
 onMounted(() => {
   if (props.projects.length) heading.value?.focus()

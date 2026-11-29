@@ -43,13 +43,25 @@ ${String(style.source).trimEnd()}
 `
 
 const filenames = (await readdir(src, { recursive: true }))
-  .filter(name => name !== 'main.ts' && /\.(vue|ts|css)$/.test(name))
+  .filter(name => name !== 'main.ts' && name !== 'App.vue' && /\.(vue|ts|css)$/.test(name))
   .map(name => name.split(sep).join('/'))
   .sort()
-const tabNames = new Map(filenames.map(name => [name, posix.basename(name)]))
-if (new Set(tabNames.values()).size !== tabNames.size) {
-  throw new Error('Playground source files must have unique names for import resolution.')
-}
+filenames.unshift('App.vue')
+
+const usedTabs = new Set()
+const tabNames = new Map(filenames.map(filename => {
+  const { base, dir, name, ext } = posix.parse(filename)
+  let tab = base
+  if (usedTabs.has(tab)) {
+    const stem = dir ? `${dir.replaceAll('/', '-')}-${name}` : name
+    tab = `${stem}${ext}`
+    for (let suffix = 2; usedTabs.has(tab); suffix += 1) {
+      tab = `${stem}-${suffix}${ext}`
+    }
+  }
+  usedTabs.add(tab)
+  return [filename, tab]
+}))
 
 // REPL resolves relative imports against its tab list rather than Vite's directory tree.
 function rewriteImports(code, filename) {

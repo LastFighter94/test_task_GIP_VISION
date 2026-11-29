@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { onMounted, useTemplateRef } from 'vue'
+import type { Project } from '../features/projects/types'
 import { messages } from '../i18n'
 
-defineProps<{ name: string; isExample?: boolean; backLabel: string; documentName?: string }>()
+defineProps<{ project: Project; backLabel: string }>()
 const emit = defineEmits<{ back: [] }>()
 const heading = useTemplateRef<HTMLHeadingElement>('heading')
 onMounted(() => heading.value?.focus())
@@ -25,22 +26,22 @@ onMounted(() => heading.value?.focus())
       {{ backLabel }}
     </button>
     <div class="project-details__heading">
-      <h1 ref="heading" class="screen-title project-details__title" tabindex="-1">{{ name }}</h1>
-      <span v-if="isExample" class="project-details__badge">{{ messages.projectDetails.publicExample }}</span>
+      <h1 ref="heading" class="screen-title project-details__title" tabindex="-1">{{ project.name }}</h1>
+      <span v-if="project.kind === 'example'" class="project-details__badge">{{ messages.projectDetails.publicExample }}</span>
     </div>
 
     <section class="project-details__documents" aria-labelledby="project-documents-title">
       <h2 id="project-documents-title" class="project-details__section-title">
         {{ messages.projectDetails.documents }}
       </h2>
-      <div v-if="documentName" class="project-details__document">
+      <div v-if="project.kind === 'example' && project.document" class="project-details__document">
         <span class="project-details__pdf" aria-hidden="true">
           <svg viewBox="0 0 40 48" fill="none" stroke="currentColor" stroke-width="1.5">
             <path d="M5 44V4a2 2 0 0 1 2-2h19l9 9v33a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2ZM26 2v9h9" />
           </svg>
           <span class="project-details__pdf-label">{{ messages.projectDetails.pdf }}</span>
         </span>
-        <span>{{ documentName }}</span>
+        <span>{{ project.document }}</span>
       </div>
       <div v-else class="project-details__empty">
         <div class="project-details__illustration" aria-hidden="true">
@@ -151,8 +152,8 @@ onMounted(() => heading.value?.focus())
   position: absolute;
   inset: auto 0 var(--space-2);
   border-radius: 0.125rem;
-  background: var(--color-error);
-  color: var(--color-on-primary);
+  background: var(--color-pdf-label);
+  color: var(--color-on-pdf-label);
   font-size: 0.75rem;
   text-align: center;
 }

@@ -23,6 +23,8 @@
   --color-focus: #0057d9;
   --color-focus-on-sidebar: #afd3ff;
   --color-error: #a82926;
+  --color-pdf-label: #a82926;
+  --color-on-pdf-label: #fff;
 
   --space-2: 0.5rem;
   --space-3: 0.75rem;

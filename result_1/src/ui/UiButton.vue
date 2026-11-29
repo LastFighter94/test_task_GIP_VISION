@@ -4,11 +4,10 @@ import { useTemplateRef } from 'vue'
 withDefaults(
   defineProps<{
     variant?: 'primary' | 'secondary'
-    size?: 'regular' | 'compact'
     type?: 'button' | 'submit' | 'reset'
     disabled?: boolean
   }>(),
-  { variant: 'primary', size: 'regular', type: 'button' },
+  { variant: 'primary', type: 'button' },
 )
 
 const button = useTemplateRef<HTMLButtonElement>('button')
@@ -23,7 +22,7 @@ defineExpose({
     :type="type"
     :disabled="disabled"
     class="ui-button"
-    :class="[`ui-button--${variant}`, `ui-button--${size}`]"
+    :class="`ui-button--${variant}`"
   >
     <slot />
   </button>
@@ -74,15 +73,8 @@ defineExpose({
   opacity: 0.55;
 }
 
-.ui-button--compact {
-  padding: var(--space-2) var(--space-4);
-  border-radius: 0.25rem;
-  font-size: 1rem;
-  line-height: 1.3;
-}
-
 @media (max-width: 36rem) {
-  .ui-button--regular {
+  .ui-button {
     padding-inline: var(--space-5);
   }
 }

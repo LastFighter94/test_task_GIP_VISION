@@ -1,10 +1,6 @@
 import { computed, onMounted, onUnmounted, readonly, ref } from 'vue'
 import { publicExamples } from './publicExamples'
-
-export interface Project {
-  id: string
-  name: string
-}
+import type { OwnProject, Project } from './types'
 
 type ProjectScreen =
   | { kind: 'list' }
@@ -13,23 +9,20 @@ type ProjectScreen =
 
 export function useProjects() {
   const screen = ref<ProjectScreen>({ kind: 'list' })
-  const projects = ref<Project[]>([])
+  const projects = ref<OwnProject[]>([])
   const session = Math.random().toString(36).slice(2)
   let nextProjectId = 1
   let goingBack = false
   let useBrowserHistory = false
-  const availableProjects = computed(() => [...projects.value, ...publicExamples])
-  const currentExample = computed(() => {
-    const activeScreen = screen.value
-    if (activeScreen.kind === 'project') {
-      return publicExamples.find(project => project.id === activeScreen.projectId)
-    }
-  })
+  function findProject(projectId: string): Project | undefined {
+    return projects.value.find(project => project.id === projectId)
+      ?? publicExamples.find(project => project.id === projectId)
+  }
 
   const currentProject = computed(() => {
     const activeScreen = screen.value
     if (activeScreen.kind === 'project') {
-      return availableProjects.value.find(project => project.id === activeScreen.projectId)
+      return findProject(activeScreen.projectId)
     }
   })
 
@@ -43,12 +36,29 @@ export function useProjects() {
     screen.value = next
   }
 
+  function readHistoryScreen(state: unknown): ProjectScreen | undefined {
+    if (!state || typeof state !== 'object' || !('gipVisionProjects' in state)) return
+    const entry = state.gipVisionProjects
+    if (!entry || typeof entry !== 'object' || !('session' in entry) || entry.session !== session
+      || !('screen' in entry)) return
+
+    const saved = entry.screen
+    if (!saved || typeof saved !== 'object' || !('kind' in saved)) return
+    if (saved.kind === 'list' || saved.kind === 'create-project') return { kind: saved.kind }
+    if (saved.kind !== 'project' || !('projectId' in saved)
+      || typeof saved.projectId !== 'string' || !findProject(saved.projectId)) return
+
+    const origin = 'origin' in saved ? saved.origin : undefined
+    if (origin && typeof origin === 'object' && 'scrollY' in origin
+      && typeof origin.scrollY === 'number' && Number.isFinite(origin.scrollY)) {
+      return { kind: 'project', projectId: saved.projectId, origin: { scrollY: origin.scrollY } }
+    }
+    return { kind: 'project', projectId: saved.projectId }
+  }
+
   function restoreScreen(event: PopStateEvent) {
-    const entry = event.state?.gipVisionProjects as
-      | { session: string; screen: ProjectScreen }
-      | undefined
     goingBack = false
-    screen.value = entry?.session === session ? entry.screen : { kind: 'list' }
+    screen.value = readHistoryScreen(event.state) ?? { kind: 'list' }
   }
 
   onMounted(() => {
@@ -66,10 +76,7 @@ export function useProjects() {
   }
 
   function openProject(projectId: string) {
-    if (goingBack || screen.value.kind !== 'list'
-      || !availableProjects.value.some(project => project.id === projectId)) {
-      return
-    }
+    if (goingBack || screen.value.kind !== 'list' || !findProject(projectId)) return
     navigate({
       kind: 'project',
       projectId,
@@ -93,7 +100,7 @@ export function useProjects() {
     const projectName = name.trim()
     if (!projectName) return 'name-required'
 
-    const project = { id: `project-${nextProjectId}`, name: projectName }
+    const project: OwnProject = { id: `project-${nextProjectId}`, kind: 'own', name: projectName }
     nextProjectId += 1
     projects.value.push(project)
     // Back from the new project should reach the list, skipping the completed form.
@@ -104,7 +111,6 @@ export function useProjects() {
     screen: readonly(screen),
     projects: readonly(projects),
     currentProject,
-    currentExample,
     openCreateProject,
     openProject,
     goBack,

@@ -1,4 +1,6 @@
-export const publicExamples: readonly { id: string; name: string; document?: string }[] = [
-  { id: 'example-campus', name: 'Учебный корпус', document: 'План первого этажа.pdf' },
-  { id: 'example-residential', name: 'Жилой дом' },
+import type { PublicExample } from './types'
+
+export const publicExamples: readonly PublicExample[] = [
+  { id: 'example-campus', kind: 'example', name: 'Учебный корпус', document: 'План первого этажа.pdf' },
+  { id: 'example-residential', kind: 'example', name: 'Жилой дом' },
 ]

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, useTemplateRef, watch } from 'vue'
+import { nextTick, useTemplateRef, watch } from 'vue'
 import { useProjects } from './features/projects/useProjects'
 import { messages } from './i18n'
 import AppLayout from './layout/AppLayout.vue'
@@ -9,10 +9,9 @@ import ProjectDetailsScreen from './screens/ProjectDetailsScreen.vue'
 import './styles/theme.css'
 
 const {
-  screen, projects, currentProject, currentExample,
+  screen, projects, currentProject,
   openCreateProject, openProject, goBack, createProject,
 } = useProjects()
-const exampleDocumentName = computed<string | undefined>(() => currentExample.value?.document)
 const projectsScreen = useTemplateRef('projectsScreen')
 
 function submitCreation(name: string, showNameRequired: () => void) {
@@ -53,10 +52,10 @@ watch(screen, async (current, previous) => {
     <ProjectDetailsScreen
       v-else-if="currentProject"
       :key="currentProject.id"
-      :name="currentProject.name"
-      :is-example="Boolean(currentExample)"
-      :back-label="currentExample && !projects.length ? messages.projectDetails.backToExamples : messages.projectDetails.backToProjects"
-      :document-name="exampleDocumentName"
+      :project="currentProject"
+      :back-label="currentProject.kind === 'example' && !projects.length
+        ? messages.projectDetails.backToExamples
+        : messages.projectDetails.backToProjects"
       @back="goBack"
     />
   </AppLayout>

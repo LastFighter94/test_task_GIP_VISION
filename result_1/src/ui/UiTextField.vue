@@ -1,15 +1,19 @@
 <script setup lang="ts">
-import { useTemplateRef } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 
 defineOptions({ inheritAttrs: false })
-const { id, label, error } = defineProps<{
+const { id, label, error, ariaDescribedby } = defineProps<{
   id: string
   label: string
   error?: string
+  ariaDescribedby?: string
 }>()
 
 const model = defineModel<string>({ required: true })
 const input = useTemplateRef<HTMLInputElement>('input')
+const descriptionIds = computed(() =>
+  [ariaDescribedby, error ? `${id}-error` : undefined].filter(Boolean).join(' ') || undefined,
+)
 
 defineExpose({
   focus: () => input.value?.focus(),
@@ -26,7 +30,7 @@ defineExpose({
       v-model="model"
       class="ui-text-field__input"
       :aria-invalid="error ? true : undefined"
-      :aria-describedby="error ? `${id}-error` : undefined"
+      :aria-describedby="descriptionIds"
     >
     <p :id="`${id}-error`" class="ui-text-field__error" aria-live="polite">{{ error }}</p>
   </div>
