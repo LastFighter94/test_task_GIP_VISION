@@ -7,6 +7,7 @@
   --color-surface: #fff;
   --color-header: #f5f7fa;
   --color-intro: #e7f2fa;
+  --color-empty-icon-background: #edf4fc;
   --color-sidebar: #102033;
   --color-on-sidebar: #fff;
   --color-sidebar-divider: #304154;
@@ -20,7 +21,7 @@
   --color-link: #0054d1;
   --color-border: #bacbe1;
   --color-focus: #0057d9;
-  --color-focus-on-sidebar: #afd3ff;
+  --color-error: #a82926;
 
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -29,7 +30,6 @@
   --space-6: 1.5rem;
   --space-8: 2rem;
   --space-9: 2.25rem;
-  --space-10: 2.5rem;
   --space-11: 2.75rem;
   --radius-control: 0.5rem;
   --radius-panel: 0.5rem;
@@ -54,4 +54,12 @@ button {
 :where(a, button):focus-visible {
   outline: 3px solid var(--color-focus);
   outline-offset: 3px;
+}
+
+:where(.screen-title) {
+  margin: 0;
+  font-size: clamp(2rem, 2.85vw, 2.75rem);
+  font-weight: 750;
+  line-height: 1.15;
+  letter-spacing: -0.016em;
 }

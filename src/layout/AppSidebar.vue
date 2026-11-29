@@ -6,9 +6,9 @@ import { messages } from '../i18n'
   <aside class="app-sidebar">
     <div class="app-sidebar__brand">{{ messages.shell.brand }}</div>
     <nav class="app-sidebar__navigation" :aria-label="messages.shell.navigationLabel">
-      <a class="app-sidebar__link" href="#projects">
+      <button type="button" class="app-sidebar__item" disabled>
         {{ messages.shell.selectProject }}
-      </a>
+      </button>
     </nav>
   </aside>
 </template>
@@ -35,22 +35,15 @@ import { messages } from '../i18n'
   padding: var(--space-6) 1.875rem;
 }
 
-.app-sidebar__link {
+.app-sidebar__item {
   display: inline-block;
-  padding-block: 0.375rem;
-  border-radius: 0.25rem;
+  padding: 0.375rem 0;
+  border: 0;
+  background: none;
   color: inherit;
   font-size: 1.0625rem;
   font-weight: 700;
-  text-decoration: none;
-}
-
-.app-sidebar__link:hover {
-  text-decoration: underline;
-}
-
-.app-sidebar__link:focus-visible {
-  outline-color: var(--color-focus-on-sidebar);
+  text-align: start;
 }
 
 @media (max-width: 48rem) {

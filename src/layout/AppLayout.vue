@@ -10,7 +10,7 @@ import AppSidebar from './AppSidebar.vue'
     <div>
       <AppHeader />
 
-      <main id="projects" class="cabinet__content" tabindex="-1">
+      <main class="cabinet__content">
         <slot />
       </main>
     </div>

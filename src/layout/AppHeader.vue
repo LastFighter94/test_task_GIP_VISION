@@ -7,7 +7,7 @@ import UiButton from '../ui/UiButton.vue'
   <header class="app-header">
     <div class="app-header__title">{{ messages.shell.title }}</div>
     <div class="app-header__actions">
-      <UiButton class="app-header__project-picker" variant="secondary" aria-disabled="true">
+      <UiButton variant="secondary" size="compact" aria-disabled="true">
         {{ messages.shell.allProjects }}
       </UiButton>
       <span class="app-header__avatar">{{ messages.shell.avatar }}</span>
@@ -38,13 +38,6 @@ import UiButton from '../ui/UiButton.vue'
   display: flex;
   align-items: center;
   gap: var(--space-5);
-}
-
-.app-header__project-picker {
-  padding: var(--space-2) var(--space-4);
-  border-radius: 0.25rem;
-  font-size: 1rem;
-  line-height: 1.3;
 }
 
 .app-header__avatar {

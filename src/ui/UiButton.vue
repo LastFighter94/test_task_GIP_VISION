@@ -1,20 +1,29 @@
 <script setup lang="ts">
+import { useTemplateRef } from 'vue'
+
 withDefaults(
   defineProps<{
     variant?: 'primary' | 'secondary'
+    size?: 'regular' | 'compact'
     type?: 'button' | 'submit' | 'reset'
     disabled?: boolean
   }>(),
-  { variant: 'primary', type: 'button' },
+  { variant: 'primary', size: 'regular', type: 'button' },
 )
+
+const button = useTemplateRef<HTMLButtonElement>('button')
+defineExpose({
+  focus: () => button.value?.focus(),
+})
 </script>
 
 <template>
   <button
+    ref="button"
     :type="type"
     :disabled="disabled"
     class="ui-button"
-    :class="`ui-button--${variant}`"
+    :class="[`ui-button--${variant}`, `ui-button--${size}`]"
   >
     <slot />
   </button>
@@ -25,7 +34,7 @@ withDefaults(
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space-3) var(--space-10);
+  padding: var(--space-3) 2.375rem;
   border: 1px solid transparent;
   border-radius: var(--radius-control);
   font-size: 1.25rem;
@@ -63,5 +72,18 @@ withDefaults(
 
 .ui-button:disabled {
   opacity: 0.55;
+}
+
+.ui-button--compact {
+  padding: var(--space-2) var(--space-4);
+  border-radius: 0.25rem;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+@media (max-width: 36rem) {
+  .ui-button--regular {
+    padding-inline: var(--space-5);
+  }
 }
 </style>

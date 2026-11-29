@@ -1,20 +1,26 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, useTemplateRef } from 'vue'
 import { messages } from '../i18n'
 import UiActionRow from '../ui/UiActionRow.vue'
 import UiButton from '../ui/UiButton.vue'
 import { publicExamples } from '../features/projects/publicExamples'
 
+const emit = defineEmits<{ create: [] }>()
+const createButton = useTemplateRef('createButton')
 const mobileAppUrl: string = ''
 const mobileAppUnavailable = ref(false)
+
+defineExpose({
+  focusCreate: () => createButton.value?.focus(),
+})
 </script>
 
 <template>
   <div class="first-entry">
     <section class="first-entry__intro" aria-labelledby="first-entry-title">
-      <h1 id="first-entry-title" class="first-entry__title">{{ messages.firstEntry.title }}</h1>
+      <h1 id="first-entry-title" class="screen-title">{{ messages.firstEntry.title }}</h1>
       <p class="first-entry__description">{{ messages.firstEntry.description }}</p>
-      <UiButton class="first-entry__create" aria-disabled="true">
+      <UiButton ref="createButton" class="first-entry__create" @click="emit('create')">
         {{ messages.projects.create }}
       </UiButton>
     </section>
@@ -69,19 +75,6 @@ const mobileAppUnavailable = ref(false)
   background-color: var(--color-intro);
 }
 
-.first-entry__title,
-.first-entry__subtitle {
-  margin: 0;
-  line-height: 1.15;
-  letter-spacing: -0.035em;
-}
-
-.first-entry__title {
-  font-size: clamp(2rem, 2.85vw, 2.75rem);
-  font-weight: 750;
-  letter-spacing: -0.016em;
-}
-
 .first-entry__description {
   margin: var(--space-4) 0 0;
   color: var(--color-text-secondary);
@@ -91,7 +84,6 @@ const mobileAppUnavailable = ref(false)
 
 .first-entry__create {
   margin-top: 2.1875rem;
-  padding-inline: 2.375rem;
 }
 
 .first-entry__examples {
@@ -99,8 +91,11 @@ const mobileAppUnavailable = ref(false)
 }
 
 .first-entry__subtitle {
+  margin: 0;
   font-size: clamp(1.5rem, 2vw, 2rem);
   font-weight: 750;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
 }
 
 .first-entry__list {
@@ -157,11 +152,5 @@ const mobileAppUnavailable = ref(false)
 
 .first-entry__mobile-status:not(:empty) {
   margin-top: var(--space-2);
-}
-
-@media (max-width: 36rem) {
-  .first-entry__create {
-    padding-inline: var(--space-5);
-  }
 }
 </style>

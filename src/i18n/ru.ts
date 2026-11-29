@@ -18,4 +18,17 @@ export const ru = {
   projects: {
     create: 'Создать проект',
   },
+  createProject: {
+    title: 'Новый проект',
+    name: 'Название проекта',
+    nameRequired: 'Введите название проекта',
+    submit: 'Создать',
+    cancel: 'Отмена',
+  },
+  projectDetails: {
+    backToProjects: 'К списку проектов',
+    documents: 'Документация',
+    emptyTitle: 'Пока нет документов',
+    emptyDescription: 'Здесь появятся документы проекта.',
+  },
 }
